@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/noto-kufi-arabic';
+@import '@fontsource-variable/heebo';
+
+@theme {
+  --color-ink: #1d2218;
+  --color-olive-950: #1f2617;
+  --color-olive-900: #2b3420;
+  --color-olive-800: #3a4530;
+  --color-olive-700: #4c5a3d;
+  --color-olive-600: #63734f;
+  --color-olive-500: #7d8d68;
+  --color-olive-300: #b9c3a6;
+  --color-olive-200: #d5dcc6;
+  --color-olive-100: #e8ecdd;
+  --color-olive-50: #f3f5ec;
+  --color-sand-50: #fbf9f4;
+  --color-sand-100: #f5f1e8;
+  --color-sand-200: #ebe5d6;
+  --color-sand-300: #dcd3bf;
+  --color-sand-400: #b8ae97;
+  --color-sand-500: #8f8672;
+  --color-sand-600: #6e6757;
+  --color-sand-700: #524d41;
+  --color-saffron-300: #ffd27a;
+  --color-saffron-400: #ffb938;
+  --color-saffron-500: #f5a31a;
+  --color-saffron-600: #d98808;
+  --color-clay-50: #fbeee9;
+  --color-clay-600: #b4432b;
+  --color-clay-700: #933521;
+  --color-wa: #25d366;
+  --color-wa-dark: #0f7a6c;
+  --color-chat: #efeae2;
+  --color-bubble: #d9fdd3;
+
+  --font-ar: 'Noto Kufi Arabic Variable', 'Heebo Variable', system-ui, sans-serif;
+  --font-he: 'Heebo Variable', 'Noto Kufi Arabic Variable', system-ui, sans-serif;
+}
+
+html {
+  font-family: var(--font-ar);
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+html[lang='he'] {
+  font-family: var(--font-he);
+}
+/* Mixed content: a Hebrew or Arabic passage inside the other language keeps its own typeface. */
+[lang='he'] {
+  font-family: var(--font-he);
+}
+[lang='ar'] {
+  font-family: var(--font-ar);
+}
+
+body {
+  background: var(--color-sand-50);
+  color: var(--color-ink);
+  line-height: 1.75;
+  font-size: 15px;
+  min-height: 100dvh;
+}
+html[lang='he'] body {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.35;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-saffron-500);
+  outline-offset: 2px;
+}
+
+/* Eight-point star lattice, used sparingly behind the hero and section breaks. */
+.pattern-stars {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23f5f1e8' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M28 6l6.400 15.600L50 28l-15.600 6.400L28 50l-6.400-15.600L6 28l15.600-6.400z'/%3E%3Cpath d='M12.400 12.400l15.600 6.500 15.600-6.500-6.500 15.600 6.500 15.600-15.600-6.500-15.600 6.500 6.500-15.600z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.rise {
+  animation: rise 0.25s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
