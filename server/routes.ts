@@ -419,13 +419,13 @@ api.post('/my/schedules', requireOwner, (req, res) => {
 
 api.delete('/my/schedules/:id', requireOwner, (req, res) => {
   if (!ownSchedule(req)) return void res.status(404).json({ error: 'not_found' });
-  db.prepare('DELETE FROM reminder_schedules WHERE id = ?').run(req.params.id);
+  db.prepare('DELETE FROM reminder_schedules WHERE id = ?').run(String(req.params.id));
   res.json({ schedules: schedulesOf(req.owner!.id) });
 });
 
 api.post('/my/schedules/:id/payments/:paymentId', requireOwner, async (req, res) => {
   const schedule = ownSchedule(req);
-  const payment = schedule && (db.prepare('SELECT id, status, receiptNo FROM payments WHERE id = ? AND scheduleId = ?').get(req.params.paymentId, schedule.id) as { id: string; status: string; receiptNo: string | null } | undefined);
+  const payment = schedule && (db.prepare('SELECT id, status, receiptNo FROM payments WHERE id = ? AND scheduleId = ?').get(String(req.params.paymentId), schedule.id) as { id: string; status: string; receiptNo: string | null } | undefined);
   if (!schedule || !payment) return void res.status(404).json({ error: 'not_found' });
 
   const action = String(req.body?.action ?? '');

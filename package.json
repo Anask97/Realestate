@@ -14,13 +14,12 @@
     "test": "vitest run"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.13"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@fontsource-variable/heebo": "^5.3.0",
     "@fontsource-variable/noto-kufi-arabic": "^5.3.0",
-    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
     "lucide-react": "^1.81.0",
     "multer": "^2.5.0",
@@ -33,7 +32,6 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.11",

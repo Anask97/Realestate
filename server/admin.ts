@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Router } from 'express';
 import { z } from 'zod';
 import { loginAdmin, logoutAdmin, rateLimit, requireAdmin } from './auth';
-import { PRIVATE_UPLOADS, db, getSetting, json, now, setSetting } from './db';
+import { PRIVATE_UPLOADS, db, getSetting, json, now, setSetting, transaction } from './db';
 import { getRow, notifyAlerts, toAdminListing, type ListingRow } from './listings';
 import { deletePhotoFiles } from './photos';
 import { toProfile, type StoredDoc } from './routes';
@@ -125,13 +125,13 @@ admin.put('/baselines', (req, res) => {
   const upsert = db.prepare(
     'INSERT INTO rent_baselines (town, rooms, monthlyRent, source, updatedAt) VALUES (?, ?, ?, ?, ?) ON CONFLICT(town, rooms) DO UPDATE SET monthlyRent = excluded.monthlyRent, source = excluded.source, updatedAt = excluded.updatedAt',
   );
-  db.transaction(() => {
+  transaction(() => {
     for (const row of parsed.data) {
       const before = current.get(row.town, row.rooms) as { monthlyRent: number | null; source: string } | undefined;
       if (before && before.monthlyRent === row.monthlyRent && before.source === row.source) continue;
       upsert.run(row.town, row.rooms, row.monthlyRent, row.source, row.monthlyRent === null ? null : now());
     }
-  })();
+  });
   res.json({ baselines: db.prepare('SELECT town, rooms, monthlyRent, source, updatedAt FROM rent_baselines').all() });
 });
 

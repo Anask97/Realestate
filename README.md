@@ -8,7 +8,7 @@ The name is a setting, not a constant — see [Renaming](#renaming).
 
 ## Run it
 
-Needs **Node.js 22.12 or newer** (`node -v` to check).
+Needs **Node.js 22.13 or newer** (`node -v` to check).
 
 ```bash
 npm install
@@ -61,7 +61,7 @@ Every outbound message (SMS, e-mail, WhatsApp) is recorded in the `outbox` table
 ```
 shared/   Pure logic used by both server and browser — no I/O, fully unit-tested
           estimator.ts · returnCalc.ts · contractCheck.ts · fairHousing.ts · parseListing.ts · bot.ts · towns.ts
-server/   Express + SQLite (better-sqlite3)
+server/   Express + SQLite (Node's built-in node:sqlite — nothing to compile)
           db.ts (schema + first-run seed) · auth.ts (OTP, sessions, rate limits) · ai.ts (Claude writer)
           listings.ts · photos.ts (perceptual hash) · reminders.ts · bot.ts (services + WhatsApp webhook)
           routes.ts (public + signed-in API) · admin.ts · messaging.ts (SMS / e-mail / WhatsApp)

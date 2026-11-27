@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import { config } from './config';
 import { TOWNS } from '../shared/towns';
 import type { PriceItem } from '../shared/types';
@@ -12,9 +12,52 @@ export const PRIVATE_UPLOADS = path.join(config.dataDir, 'uploads', 'private');
 fs.mkdirSync(PUBLIC_UPLOADS, { recursive: true });
 fs.mkdirSync(PRIVATE_UPLOADS, { recursive: true });
 
-export const db = new Database(path.join(config.dataDir, 'dari.sqlite'));
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+// Node's built-in SQLite: no native module to download or compile, so `npm install` works on any platform.
+const sqlite = new DatabaseSync(path.join(config.dataDir, 'dari.sqlite'));
+sqlite.exec('PRAGMA journal_mode = WAL');
+sqlite.exec('PRAGMA foreign_keys = ON');
+
+type Param = string | number | bigint | boolean | null | undefined | Uint8Array;
+type Params = Array<Param | Record<string, unknown>>;
+
+/** SQLite stores neither booleans nor undefined, so they are bound as 0/1 and NULL. */
+function bind(value: unknown): unknown {
+  if (value === undefined) return null;
+  if (typeof value === 'boolean') return value ? 1 : 0;
+  if (value && typeof value === 'object' && !(value instanceof Uint8Array)) {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, bind(v)]));
+  }
+  return value;
+}
+
+/**
+ * A small typed front for the driver: positional (`?`) or named (`@name`) parameters, and rows returned as
+ * `unknown` so each call site states the shape it expects.
+ */
+export const db = {
+  exec: (sql: string) => sqlite.exec(sql),
+  prepare(sql: string) {
+    const stmt = sqlite.prepare(sql);
+    const args = (params: Params) => params.map(bind) as never[];
+    return {
+      get: (...params: Params): unknown => stmt.get(...args(params)),
+      all: (...params: Params): unknown[] => stmt.all(...args(params)),
+      run: (...params: Params) => stmt.run(...args(params)),
+    };
+  },
+};
+
+/** Runs `fn` inside a transaction: all of its writes are kept, or none if it throws. */
+export function transaction(fn: () => void): void {
+  db.exec('BEGIN');
+  try {
+    fn();
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}
 
 export const newId = (bytes = 8) => crypto.randomBytes(bytes).toString('hex');
 export const now = () => new Date().toISOString();
@@ -263,14 +306,14 @@ const SEEDED_BASELINES = [
 ];
 
 const insertBaseline = db.prepare('INSERT OR IGNORE INTO rent_baselines (town, rooms, monthlyRent, source, updatedAt) VALUES (?, ?, ?, ?, ?)');
-db.transaction(() => {
+transaction(() => {
   for (const town of TOWNS) {
     for (const rooms of [2, 3, 4, 5]) {
       const seed = SEEDED_BASELINES.find((b) => b.town === town.id && b.rooms === rooms);
       insertBaseline.run(town.id, rooms, seed?.monthlyRent ?? null, seed?.source ?? '', seed ? now() : null);
     }
   }
-})();
+});
 
 export const json = <T>(text: string | null | undefined, fallback: T): T => {
   try {
