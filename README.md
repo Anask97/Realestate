@@ -8,6 +8,8 @@ The name is a setting, not a constant — see [Renaming](#renaming).
 
 ## Run it
 
+Needs **Node.js 22.12 or newer** (`node -v` to check).
+
 ```bash
 npm install
 npm run dev          # web on http://localhost:5173, API on http://localhost:8787
